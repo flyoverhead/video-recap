@@ -46,6 +46,9 @@ python3 scripts/release.py tag --dry-run              # tag and notes it would c
 python3 scripts/release.py tag --push --release       # create, push and release
 ```
 
-The notes are the CHANGELOG sections dated after the previous tag, up to the tagged commit's date.
-Existing tags are skipped, so a rerun is safe; a release that failed after its tag was pushed is
-created by hand with `gh release create <tag> --verify-tag`.
+The notes are the `video-summary/CHANGELOG.md` sections on `origin/main` dated from the previous tag
+to the tagged commit's date; on the previous tag's day only the entries it did not already carry.
+Tags already on `origin` are skipped, and a tag left local by a failed push is pushed by the next
+`tag --push --release`, so a rerun is safe. A release that failed after its tag was pushed is created
+by hand with the `gh release create <tag> --verify-tag` command the script prints. `tag` always
+fetches `origin` first, `--dry-run` included; `--at <commit>` tags an older merged commit.
