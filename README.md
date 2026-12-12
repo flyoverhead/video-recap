@@ -26,4 +26,26 @@ Transcripts, thumbnails and scores live in `~/.cache/video-summary/<project>`; `
 
 ```bash
 python3 -m pytest -v
+python3 scripts/bump_plugin.py video-summary <version>   # plugin.json, marketplace.json and pyproject.toml together
+python3 scripts/release.py check --base origin/main      # a changed plugin is bumped and has a CHANGELOG entry
 ```
+
+### Releasing
+
+Every version gets a signed, annotated tag `video-summary--vX.Y.Z` (the format `claude plugin tag`
+uses) and a GitHub release with the same notes. A pull request that changes the plugin's shipped
+files (anything in `video-summary/` but `tests/`, `evals/`, `README.md` and `CHANGELOG.md`) must
+bump the version and add a dated section to `video-summary/CHANGELOG.md`; the `release-check` CI job enforces it.
+
+After the pull request merges, tag from an up-to-date `main`. Tags are signed with your GPG key, so
+CI never creates them:
+
+```bash
+git switch main && git pull --ff-only
+python3 scripts/release.py tag --dry-run              # tag and notes it would create
+python3 scripts/release.py tag --push --release       # create, push and release
+```
+
+The notes are the CHANGELOG sections dated after the previous tag, up to the tagged commit's date.
+Existing tags are skipped, so a rerun is safe; a release that failed after its tag was pushed is
+created by hand with `gh release create <tag> --verify-tag`.
