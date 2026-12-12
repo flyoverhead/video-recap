@@ -14,6 +14,7 @@ Claude Code plugin (marketplace root; plugin lives in `video-summary/`). Python 
 - Write project outputs only via `common.write_output` (skills: `scripts/project.py write`, `moments.py merge|pick`, `lut.py set`) (whitelisted names, no overwrite without `overwrite=True`); never modify source footage under `~/Movies`.
 - Caches go to `~/.cache/video-summary/<slug>` via `common.cache_dir`, never into the project folder.
 - Code without comments except a non-obvious why.
+- A change to the plugin's shipped files needs a version bump (`scripts/bump_plugin.py`) and a dated `video-summary/CHANGELOG.md` section (`scripts/release.py check`). Release tags `video-summary--vX.Y.Z` are signed and created by the maintainer with `scripts/release.py tag`, never by Claude or CI.
 - Commits: conventional, `git commit -s`, no AI attribution; work on `feat/*` branches, never commit to `main`.
 
 ## Development standard

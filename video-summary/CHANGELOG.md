@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-29
+
+- Agents `frame-analyst` and `clip-editor` set `model: sonnet` instead of inheriting the session model (Opus); their work, scoring thumbnails into JSON and assembling `clips.json` from scored moments, does not need Opus. Version 0.2.1. Not proven: scoring quality on Sonnet against Opus on the same footage; run the evals before relying on it.
+
 ## 2026-11-18
 
 - Speech (goal 1): `speech.py check|transcribe|show|status` runs `whisper-cli` (model `ggml-large-v3-turbo`, language auto-detected) per clip into the cache with silences and a hallucination filter; `sample.py` adds speech candidates (`sample.py --add-speech` for already scored projects); batch input and the digest carry `said`. start and analyze stop with install commands when the binary or model is missing, and `sample.py` refuses without transcripts; the speech step is never skipped silently.
