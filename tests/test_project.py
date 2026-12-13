@@ -7,7 +7,7 @@ import pytest
 
 import project
 
-SCRIPT = Path(__file__).resolve().parent.parent / 'video-summary' / 'scripts' / 'project.py'
+SCRIPT = Path(__file__).resolve().parent.parent / 'video-recap' / 'scripts' / 'project.py'
 
 
 def cli(*args, stdin=None):

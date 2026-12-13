@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'video-summary' / 'scripts'))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'video-recap' / 'scripts'))
 
 import common  # noqa: E402
 
@@ -126,7 +126,7 @@ def test_cache_dir_distinct_for_same_name_outside_camera(monkeypatch, tmp_path):
     assert common.cache_dir(a) == ca
 
 
-SCRIPTS = Path(__file__).resolve().parent.parent / 'video-summary' / 'scripts'
+SCRIPTS = Path(__file__).resolve().parent.parent / 'video-recap' / 'scripts'
 
 
 def _cache_root_of(env):
@@ -136,15 +136,42 @@ def _cache_root_of(env):
 
 
 def test_cache_root_env_override(tmp_path):
-    env = {**os.environ, 'PYTHONPATH': str(SCRIPTS), 'VIDEO_SUMMARY_CACHE_DIR': str(tmp_path / 'c')}
+    env = {**os.environ, 'PYTHONPATH': str(SCRIPTS), 'VIDEO_RECAP_CACHE_DIR': str(tmp_path / 'c')}
     assert _cache_root_of(env) == str(tmp_path / 'c')
 
 
-def test_cache_root_default_without_env():
-    env = {k: v for k, v in os.environ.items() if k != 'VIDEO_SUMMARY_CACHE_DIR'}
-    env['PYTHONPATH'] = str(SCRIPTS)
-    assert _cache_root_of(env).endswith('.cache/video-summary')
+def test_cache_root_default_without_env(tmp_path):
+    env = {k: v for k, v in os.environ.items() if not k.endswith('_CACHE_DIR')}
+    env.update(PYTHONPATH=str(SCRIPTS), HOME=str(tmp_path))
+    assert _cache_root_of(env) == str(tmp_path / '.cache' / 'video-recap')
+
+
+def test_tests_never_see_the_real_home():
+    assert 'video-recap-home-' in os.environ['HOME']
 
 
 def test_isolated_cache_sets_env():
-    assert os.environ['VIDEO_SUMMARY_CACHE_DIR'] == str(common.CACHE_ROOT)
+    assert os.environ['VIDEO_RECAP_CACHE_DIR'] == str(common.CACHE_ROOT)
+
+
+
+def test_old_cache_folder_is_neither_read_nor_moved(tmp_path):
+    (tmp_path / '.cache' / 'video-summary' / 'altai').mkdir(parents=True)
+    env = {k: v for k, v in os.environ.items() if not k.endswith('_CACHE_DIR')}
+    env.update(PYTHONPATH=str(SCRIPTS), HOME=str(tmp_path))
+    assert _cache_root_of(env) == str(tmp_path / '.cache' / 'video-recap')
+    assert (tmp_path / '.cache' / 'video-summary' / 'altai').is_dir()
+    assert not (tmp_path / '.cache' / 'video-recap').exists()
+
+def test_old_cache_env_is_ignored(tmp_path):
+    env = {k: v for k, v in os.environ.items() if not k.endswith('_CACHE_DIR')}
+    env.update(PYTHONPATH=str(SCRIPTS), HOME=str(tmp_path), VIDEO_SUMMARY_CACHE_DIR=str(tmp_path / 'old'))
+    assert _cache_root_of(env) == str(tmp_path / '.cache' / 'video-recap')
+
+
+def test_env_falls_back_to_the_old_name(monkeypatch):
+    monkeypatch.delenv('VIDEO_RECAP_WHISPER_BIN', raising=False)
+    monkeypatch.setenv('VIDEO_SUMMARY_WHISPER_BIN', '/old')
+    assert common.env('WHISPER_BIN') == '/old'
+    monkeypatch.setenv('VIDEO_RECAP_WHISPER_BIN', '/new')
+    assert common.env('WHISPER_BIN') == '/new'

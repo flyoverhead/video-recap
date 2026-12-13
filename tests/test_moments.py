@@ -139,7 +139,7 @@ def test_group_project_preserves_other_keys(tmp_path):
     assert out['must_find'][0]['status'] == 'not_found'
 
 
-MOMENTS_SCRIPT = Path(__file__).resolve().parent.parent / 'video-summary' / 'scripts' / 'moments.py'
+MOMENTS_SCRIPT = Path(__file__).resolve().parent.parent / 'video-recap' / 'scripts' / 'moments.py'
 
 
 def _merge_project(tmp_path):
@@ -155,7 +155,7 @@ def _merge_project(tmp_path):
 
 def moments_cli(*args, stdin=None, home=None):
     env = ({**os.environ, 'HOME': str(home),
-            'VIDEO_SUMMARY_CACHE_DIR': str(home / '.cache' / 'video-summary')} if home else None)
+            'VIDEO_RECAP_CACHE_DIR': str(home / '.cache' / 'video-recap')} if home else None)
     return subprocess.run([sys.executable, str(MOMENTS_SCRIPT), *map(str, args)], input=stdin,
                           capture_output=True, text=True, env=env)
 
@@ -205,7 +205,7 @@ def test_cli_merge_stdin_and_pending(tmp_path):
     assert proc.returncode == 0 and len(lines) == 2
     path, _, ids = lines[0].split('\t')
     assert ids == 'c2' and path.endswith('/scores/batch-c2.json')
-    assert path.startswith(str(home / '.cache' / 'video-summary')) and Path(path).parent.is_dir()
+    assert path.startswith(str(home / '.cache' / 'video-recap')) and Path(path).parent.is_dir()
     assert lines[1].split('\t')[2] == 'c3'
     proc = moments_cli(tmp_path, 'merge', '-', stdin=json.dumps({'c2': score()}))
     assert proc.returncode == 0 and '1 merged, 1 unscored' in proc.stdout
@@ -299,7 +299,7 @@ def _big_project(root, n=2000, scored=True):
                         'audio_channels': 2, 'created': f'2026-08-22T10:{i % 60:02d}:00'}
                        for i, f in enumerate(files)],
              'frame': {'shape': 'square', 'width': 2560, 'height': 2560, 'fps': 50.0}}
-    thumbs = '/Users/someone/.cache/video-summary/long trip name-1a2b3c4d/thumbs'
+    thumbs = '/Users/someone/.cache/video-recap/long trip name-1a2b3c4d/thumbs'
     cands = [{'id': f'c{i:04d}', 'file': files[i % len(files)], 't': float(i % 590), 'source': 'baseline',
               'thumb': f'{thumbs}/c{i:04d}.jpg'} for i in range(1, n + 1)]
     scores = {}
@@ -599,7 +599,7 @@ def test_cli_snap(tmp_path, monkeypatch):
     import common
     import speech
     home = tmp_path / 'home'
-    monkeypatch.setattr(common, 'CACHE_ROOT', home / '.cache' / 'video-summary')
+    monkeypatch.setattr(common, 'CACHE_ROOT', home / '.cache' / 'video-recap')
     write_output(tmp_path, 'probe.json', PROBE)
     speech._write_transcript(tmp_path, 'a/1.MP4', 'en', [{'start': 28.8, 'end': 33.0, 'text': 'x'}], [], None)
     clips = [_clip(30.0, 5.0)]
