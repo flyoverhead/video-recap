@@ -16,14 +16,14 @@ def test_check_ok_with_fake_whisper(fake_whisper):
 
 
 def test_check_missing_binary(monkeypatch, tmp_path):
-    monkeypatch.setenv('VIDEO_SUMMARY_WHISPER_BIN', str(tmp_path / 'nope'))
+    monkeypatch.setenv('VIDEO_RECAP_WHISPER_BIN', str(tmp_path / 'nope'))
     problems = speech.check()
     assert any('whisper-cli not found' in p for p in problems)
 
 
 def test_check_missing_model(fake_whisper, monkeypatch, tmp_path):
     missing = tmp_path / 'missing.bin'
-    monkeypatch.setenv('VIDEO_SUMMARY_WHISPER_MODEL', str(missing))
+    monkeypatch.setenv('VIDEO_RECAP_WHISPER_MODEL', str(missing))
     problems = speech.check()
     assert len(problems) == 1
     assert 'model not found' in problems[0] and str(missing) in problems[0]
@@ -33,7 +33,7 @@ def test_check_binary_not_runnable(fake_whisper, monkeypatch, tmp_path):
     broken = tmp_path / 'broken'
     broken.write_text('#!/nonexistent/interpreter\n')
     broken.chmod(0o755)
-    monkeypatch.setenv('VIDEO_SUMMARY_WHISPER_BIN', str(broken))
+    monkeypatch.setenv('VIDEO_RECAP_WHISPER_BIN', str(broken))
     assert any('not runnable' in p for p in speech.check())
 
 
@@ -45,7 +45,7 @@ def test_cli_check_ok(fake_whisper):
 
 
 def test_cli_check_prints_install_on_failure(tmp_path, monkeypatch):
-    monkeypatch.setenv('VIDEO_SUMMARY_WHISPER_BIN', str(tmp_path / 'nope'))
+    monkeypatch.setenv('VIDEO_RECAP_WHISPER_BIN', str(tmp_path / 'nope'))
     res = subprocess.run([sys.executable, str(SCRIPT), 'check'], capture_output=True, text=True)
     assert res.returncode == 1
     assert 'brew install whisper-cpp' in res.stdout
@@ -163,7 +163,7 @@ def test_cli_transcribe_and_show(project, fake_whisper):
 
 def test_cli_transcribe_refuses_without_whisper(project, monkeypatch, tmp_path):
     _probe(project)
-    monkeypatch.setenv('VIDEO_SUMMARY_WHISPER_BIN', str(tmp_path / 'nope'))
+    monkeypatch.setenv('VIDEO_RECAP_WHISPER_BIN', str(tmp_path / 'nope'))
     res = subprocess.run([sys.executable, str(SCRIPT), 'transcribe', str(project)], capture_output=True, text=True)
     assert res.returncode == 1
     assert 'whisper-cli not found' in res.stdout and 'brew install whisper-cpp' in res.stdout

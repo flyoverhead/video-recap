@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-SCRIPTS = Path(__file__).resolve().parent.parent / 'video-summary' / 'scripts'
+SCRIPTS = Path(__file__).resolve().parent.parent / 'video-recap' / 'scripts'
 ALLOWED_NEW = {'brief.json', 'probe.json', 'moments.json', 'clips.json', 'config.json', 'SUMMARY.md',
                'SUMMARY_VIDEO.mp4', 'SUMMARY_VIDEO.draft.mp4'}
 
@@ -24,7 +24,7 @@ def snapshot(root: Path) -> dict:
 
 def test_pipeline_only_adds_allowlisted_files(project, tmp_path):
     home = tmp_path / 'home'
-    env = {**os.environ, 'HOME': str(home), 'VIDEO_SUMMARY_CACHE_DIR': str(home / '.cache' / 'video-summary')}
+    env = {**os.environ, 'HOME': str(home), 'VIDEO_RECAP_CACHE_DIR': str(home / '.cache' / 'video-recap')}
 
     def cli(script, *args, stdin=None):
         proc = subprocess.run([sys.executable, str(SCRIPTS / script), *map(str, args)], input=stdin,
@@ -40,7 +40,7 @@ def test_pipeline_only_adds_allowlisted_files(project, tmp_path):
     cli('probe.py', project)
     sys.path.insert(0, str(SCRIPTS.parent.parent / 'tests'))
     from conftest import write_stub_transcripts
-    write_stub_transcripts(project, cache_root=Path(env['HOME']) / '.cache' / 'video-summary')
+    write_stub_transcripts(project, cache_root=Path(env['HOME']) / '.cache' / 'video-recap')
     cli('sample.py', project)
     batches = [line.split('\t') for line in cli('moments.py', project, 'pending').splitlines()]
     for scores_path, inputs, _ in batches:

@@ -2,7 +2,7 @@ import json
 import re
 from pathlib import Path
 
-GRADERS = Path(__file__).resolve().parent.parent / 'video-summary' / 'evals'
+GRADERS = Path(__file__).resolve().parent.parent / 'video-recap' / 'evals'
 
 
 def pattern(case: str, grader: str) -> re.Pattern:

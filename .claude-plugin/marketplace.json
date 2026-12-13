@@ -1,5 +1,9 @@
 {
-  "name": "video-summary",
+  "metadata": {
+    "description": "Turn raw camera footage into a short edited recap video.",
+    "version": "0.3.0"
+  },
+  "name": "video-recap",
   "owner": {
     "email": "flypatriotka@gmail.com",
     "name": "Aleksandr Letunov"
@@ -7,9 +11,12 @@
   "plugins": [
     {
       "description": "Summarise raw camera footage into a short edited video: analysis, clip planning, render and verification with ffmpeg.",
-      "name": "video-summary",
-      "source": "./video-summary",
-      "version": "0.2.1"
+      "name": "video-recap",
+      "source": "./video-recap",
+      "version": "0.3.0"
     }
-  ]
+  ],
+  "renames": {
+    "video-summary": "video-recap"
+  }
 }

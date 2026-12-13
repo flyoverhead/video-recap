@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parent.parent / 'video-summary'
+ROOT = Path(__file__).resolve().parent.parent / 'video-recap'
 PRE = ROOT / 'hooks' / 'pre_render.py'
 POST = ROOT / 'hooks' / 'post_render.py'
 RENDER = ROOT / 'scripts' / 'render_summary.py'

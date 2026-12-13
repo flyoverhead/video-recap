@@ -63,7 +63,7 @@ def test_cli_detect_lines(project):
                                         'unknown  other  25.08/vertical.MP4']
 
 
-LUT_SCRIPT = Path(__file__).resolve().parent.parent / 'video-summary' / 'scripts' / 'lut.py'
+LUT_SCRIPT = Path(__file__).resolve().parent.parent / 'video-recap' / 'scripts' / 'lut.py'
 SET_PROBE = {'clips': [{'file': 'd1/a.MP4'}, {'file': 'd1/b.MP4'}, {'file': 'd2/c.MP4'}]}
 
 

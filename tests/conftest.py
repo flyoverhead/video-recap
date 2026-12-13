@@ -1,11 +1,21 @@
+import atexit
 import json
+import os
 import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'video-summary' / 'scripts'))
+# Tests must never read or write the real ~/.cache or ~/.config.
+_HOME = tempfile.mkdtemp(prefix='video-recap-home-')
+atexit.register(shutil.rmtree, _HOME, ignore_errors=True)
+os.environ['HOME'] = _HOME
+os.environ['VIDEO_RECAP_CACHE_DIR'] = str(Path(_HOME) / '.cache' / 'video-recap')
+os.environ.pop('VIDEO_SUMMARY_CACHE_DIR', None)
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'video-recap' / 'scripts'))
 
 import common  # noqa: E402
 from common import run  # noqa: E402
@@ -15,7 +25,7 @@ from common import run  # noqa: E402
 def _isolated_cache(tmp_path_factory, monkeypatch):
     root = tmp_path_factory.mktemp('cache')
     monkeypatch.setattr(common, 'CACHE_ROOT', root)
-    monkeypatch.setenv('VIDEO_SUMMARY_CACHE_DIR', str(root))
+    monkeypatch.setenv('VIDEO_RECAP_CACHE_DIR', str(root))
 
 
 def _encoders():
@@ -184,8 +194,8 @@ def fake_whisper(monkeypatch, tmp_path):
     bin_path.chmod(0o755)
     model = tmp_path / 'ggml-fake.bin'
     model.write_bytes(b'model')
-    monkeypatch.setenv('VIDEO_SUMMARY_WHISPER_BIN', str(bin_path))
-    monkeypatch.setenv('VIDEO_SUMMARY_WHISPER_MODEL', str(model))
+    monkeypatch.setenv('VIDEO_RECAP_WHISPER_BIN', str(bin_path))
+    monkeypatch.setenv('VIDEO_RECAP_WHISPER_MODEL', str(model))
     return bin_path
 
 

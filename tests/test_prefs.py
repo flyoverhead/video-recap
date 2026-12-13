@@ -7,7 +7,7 @@ import pytest
 
 import prefs
 
-SCRIPT = Path(__file__).resolve().parent.parent / 'video-summary' / 'scripts' / 'prefs.py'
+SCRIPT = Path(__file__).resolve().parent.parent / 'video-recap' / 'scripts' / 'prefs.py'
 
 
 @pytest.fixture(autouse=True)
@@ -23,10 +23,10 @@ def cli(*args):
 def test_add_creates_file_and_numbers(home):
     assert prefs.add('no clip under 3 s', 'hk', today=date(2026, 11, 18)) == 1
     assert prefs.add('keep speech whole', 'hk', today=date(2026, 11, 19)) == 2
-    path = home / '.config' / 'video-summary' / 'preferences.md'
+    path = home / '.config' / 'video-recap' / 'preferences.md'
     assert prefs.prefs_path() == path
     lines = path.read_text().splitlines()
-    assert lines[0] == '# video-summary preferences'
+    assert lines[0] == '# video-recap preferences'
     assert '- no clip under 3 s (2026-11-18, hk)' in lines
     assert prefs.load() == ['no clip under 3 s (2026-11-18, hk)', 'keep speech whole (2026-11-19, hk)']
 
@@ -36,7 +36,7 @@ def test_remove_renumbers(home):
         prefs.add(rule, 'p', today=date(2026, 11, 18))
     assert prefs.remove(2) == 'b (2026-11-18, p)'
     assert prefs.load() == ['a (2026-11-18, p)', 'c (2026-11-18, p)']
-    assert prefs.prefs_path().read_text().startswith('# video-summary preferences')
+    assert prefs.prefs_path().read_text().startswith('# video-recap preferences')
     with pytest.raises(IndexError, match='1-2'):
         prefs.remove(3)
     with pytest.raises(IndexError):
@@ -53,7 +53,7 @@ def test_rejects_multiline_rule():
 def test_show_empty(home):
     r = cli('show')
     assert r.returncode == 0
-    assert r.stdout.strip() == f'no preferences ({home}/.config/video-summary/preferences.md)'
+    assert r.stdout.strip() == f'no preferences ({home}/.config/video-recap/preferences.md)'
 
 
 def test_cli_add_show_remove_and_errors(home):
@@ -69,7 +69,7 @@ def test_cli_add_show_remove_and_errors(home):
 
 
 def test_show_path(home):
-    assert cli('show', '--path').stdout.strip() == str(home / '.config' / 'video-summary' / 'preferences.md')
+    assert cli('show', '--path').stdout.strip() == str(home / '.config' / 'video-recap' / 'preferences.md')
 
 
 @pytest.mark.parametrize('sep', ['\x0b', '\x0c', '\x85', ' ', ' ', '\r'])
